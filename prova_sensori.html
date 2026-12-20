@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Prova sensori iPhone</title>
+<meta name="claude:search" content="Pagina di prova per vedere se un telefono lascia a una pagina web l'accesso a GPS, bussola, movimento e schermo sempre acceso. Si toccano quattro pulsanti e si legge il risultato. Serve per capire se un'app web per il volo in aliante può funzionare.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--mut:#666;--card:#f3f3f1;--ok:#0F6E56;--ko:#A32D2D;--bd:#d9d9d4}
+@media (prefers-color-scheme:dark){:root{--bg:#161616;--fg:#f0f0ee;--mut:#a8a8a4;--card:#232323;--ok:#5DCAA5;--ko:#F09595;--bd:#3a3a3a}}
+body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,system-ui,sans-serif}
+h1{font-size:20px;font-weight:500;margin:0 0 4px}
+p.s{color:var(--mut);font-size:14px;margin:0 0 16px}
+section{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;font-weight:500;margin:0 0 8px}
+button{font:inherit;padding:12px 16px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);width:100%}
+table{width:100%;font-size:15px;margin-top:8px;border-collapse:collapse}
+td{padding:3px 0}td:last-child{text-align:right;font-weight:500}
+.ok{color:var(--ok)}.ko{color:var(--ko)}
+pre{white-space:pre-wrap;font-size:13px;margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<h1>Prova sensori</h1>
+<p class="s">Tocca i quattro pulsanti uno alla volta, all'aperto se puoi. In fondo c'è il riassunto da mandarmi.</p>
+
+<section>
+<h2>1. GPS</h2>
+<button id="b1">Prova il GPS</button>
+<div id="r1" class="s">Non ancora provato.</div>
+<table>
+<tr><td>Latitudine</td><td id="lat">—</td></tr>
+<tr><td>Longitudine</td><td id="lon">—</td></tr>
+<tr><td>Quota GPS</td><td id="alt">—</td></tr>
+<tr><td>Precisione</td><td id="acc">—</td></tr>
+<tr><td>Velocità al suolo</td><td id="spd">—</td></tr>
+<tr><td>Rotta</td><td id="hdg">—</td></tr>
+<tr><td>Aggiornamenti</td><td id="cnt">—</td></tr>
+</table>
+</section>
+
+<section>
+<h2>2. Bussola e movimento</h2>
+<button id="b2">Prova la bussola</button>
+<div id="r2" class="s">Non ancora provato.</div>
+<table>
+<tr><td>Prua dalla bussola</td><td id="cmp">—</td></tr>
+<tr><td>Accelerazione</td><td id="acl">—</td></tr>
+</table>
+</section>
+
+<section>
+<h2>3. Schermo sempre acceso</h2>
+<button id="b3">Prova lo schermo acceso</button>
+<div id="r3" class="s">Non ancora provato.</div>
+</section>
+
+<section>
+<h2>4. Rete e ambiente</h2>
+<div id="r4" class="s">Caricamento…</div>
+</section>
+
+<section>
+<h2>Riassunto da mandarmi</h2>
+<pre id="sum">—</pre>
+<button id="b5" style="margin-top:10px">Copia il riassunto</button>
+</section>
+
+<script>
+var res = {gps: "non provato", bus: "non provata", wake: "non provato", net: ""};
+var $ = function (i) { return document.getElementById(i); };
+function setR(id, text, cls) { var e = $(id); e.textContent = text; e.className = "s " + (cls || ""); }
+function fmt(v, d, u) { return (v === null || v === undefined || isNaN(v)) ? "non disponibile" : v.toFixed(d) + (u || ""); }
+
+function summary() {
+  var t = "GPS: " + res.gps + "\nBussola e movimento: " + res.bus + "\nSchermo sempre acceso: " + res.wake + "\n" + res.net;
+  $("sum").textContent = t;
+}
+
+var n = 0, firstT = 0;
+$("b1").onclick = function () {
+  if (!navigator.geolocation) { res.gps = "NO, il browser non lo offre"; setR("r1", res.gps, "ko"); summary(); return; }
+  setR("r1", "In attesa del permesso e del segnale…");
+  navigator.geolocation.watchPosition(function (p) {
+    var c = p.coords; n++; if (!firstT) firstT = Date.now();
+    $("lat").textContent = fmt(c.latitude, 5); $("lon").textContent = fmt(c.longitude, 5);
+    $("alt").textContent = fmt(c.altitude, 0, " m"); $("acc").textContent = fmt(c.accuracy, 0, " m");
+    $("spd").textContent = c.speed === null ? "non disponibile" : fmt(c.speed * 3.6, 0, " km/h");
+    $("hdg").textContent = fmt(c.heading, 0, "°");
+    var sec = Math.max(1, (Date.now() - firstT) / 1000);
+    var rate = n > 1 ? (n - 1) / sec : 0;
+    $("cnt").textContent = n + " (circa " + rate.toFixed(1) + " al secondo)";
+    res.gps = "SI, funziona. Precisione " + fmt(c.accuracy, 0, " m") + ", quota " + fmt(c.altitude, 0, " m") + ", velocità " + (c.speed === null ? "non disponibile" : fmt(c.speed * 3.6, 0, " km/h")) + ", " + n + " aggiornamenti (circa " + rate.toFixed(1) + " al secondo)";
+    setR("r1", "Funziona: sto ricevendo la posizione.", "ok"); summary();
+  }, function (e) {
+    var m = e.code === 1 ? "permesso negato o bloccato" : e.code === 2 ? "posizione non disponibile" : "tempo scaduto";
+    res.gps = "NO (" + m + ")";
+    setR("r1", "Non funziona: " + m + ".", "ko"); summary();
+  }, {enableHighAccuracy: true, maximumAge: 0, timeout: 20000});
+};
+
+$("b2").onclick = function () {
+  setR("r2", "In attesa del permesso…");
+  var got = false;
+  function start() {
+    window.addEventListener("deviceorientation", function (e) {
+      var h = (typeof e.webkitCompassHeading === "number") ? e.webkitCompassHeading : (e.alpha !== null && e.alpha !== undefined ? (360 - e.alpha) : null);
+      if (h !== null) { got = true; $("cmp").textContent = h.toFixed(0) + "°"; }
+    });
+    window.addEventListener("devicemotion", function (e) {
+      var a = e.accelerationIncludingGravity;
+      if (a && a.x !== null) { got = true; $("acl").textContent = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z).toFixed(1) + " m/s²"; }
+    });
+    setTimeout(function () {
+      if (got) { res.bus = "SI, arrivano dati dai sensori"; setR("r2", "Funziona: sto ricevendo i dati.", "ok"); }
+      else { res.bus = "NO, nessun dato dopo 4 secondi"; setR("r2", "Nessun dato dai sensori.", "ko"); }
+      summary();
+    }, 4000);
+  }
+  var D = window.DeviceOrientationEvent;
+  if (D && typeof D.requestPermission === "function") {
+    D.requestPermission().then(function (r) {
+      if (r === "granted") start();
+      else { res.bus = "NO, permesso negato"; setR("r2", "Permesso negato.", "ko"); summary(); }
+    }).catch(function () { res.bus = "NO, richiesta del permesso bloccata"; setR("r2", "Richiesta del permesso bloccata.", "ko"); summary(); });
+  } else if (D) { start(); }
+  else { res.bus = "NO, il browser non li offre"; setR("r2", "Il browser non offre questi sensori.", "ko"); summary(); }
+};
+
+$("b3").onclick = function () {
+  if (!navigator.wakeLock) { res.wake = "NO, il browser non lo offre"; setR("r3", res.wake, "ko"); summary(); return; }
+  navigator.wakeLock.request("screen").then(function () {
+    res.wake = "SI, lo schermo resta acceso"; setR("r3", "Funziona: lo schermo non si spegne.", "ok"); summary();
+  }).catch(function (e) {
+    res.wake = "NO (" + (e && e.name ? e.name : "bloccato") + ")"; setR("r3", "Non funziona: " + res.wake, "ko"); summary();
+  });
+};
+
+(function () {
+  var inFrame = false;
+  try { inFrame = window.self !== window.top; } catch (e) { inFrame = true; }
+  var c = navigator.connection;
+  var net = "Dentro un riquadro: " + (inFrame ? "si" : "no") + ". In linea: " + (navigator.onLine ? "si" : "no") + ". Tipo di rete: " + (c && c.effectiveType ? c.effectiveType : "non disponibile in questo browser") + ".";
+  res.net = net;
+  setR("r4", net);
+  summary();
+})();
+
+$("b5").onclick = function () {
+  var t = $("sum").textContent;
+  try { navigator.clipboard.writeText(t).then(function () { $("b5").textContent = "Copiato"; }, function () { $("b5").textContent = "Non posso copiare: fai uno screenshot"; }); }
+  catch (e) { $("b5").textContent = "Non posso copiare: fai uno screenshot"; }
+};
+</script>
+</body>
+</html>
