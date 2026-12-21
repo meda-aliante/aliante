@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meteorologia · dispensa interattiva</title>
+<style>
+:root{--z:1;--ink:#1f2937;--mut:#6b7280;--line:#d8dce4}
+*{box-sizing:border-box}
+body{margin:0;background:#e9ecf1;color:var(--ink);font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#1e3a8a;color:#fff;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+header h1{font-size:14px;margin:0;font-weight:700;letter-spacing:.2px;flex:1 1 180px}
+#sc{position:fixed;right:8px;bottom:8px;z-index:30;background:#1e3a8a;color:#fff;font-size:12.5px;padding:6px 10px;border-radius:14px;box-shadow:0 1px 5px rgba(0,0,0,.35)}
+header button,header select,header input{font:inherit;font-size:12.5px;border:0;border-radius:6px;padding:5px 9px;background:#fff;color:#1e3a8a;cursor:pointer}
+header input{width:64px;cursor:text}
+header label{font-size:12.5px;display:flex;align-items:center;gap:5px}
+.scroll{overflow-x:auto;padding:10px 8px 40px}
+.pages{width:calc(min(100vw - 16px,880px)*var(--z));margin:0 auto}
+.page{position:relative;container-type:inline-size;background:#fff;margin:0 0 10px;box-shadow:0 1px 5px rgba(0,0,0,.18);aspect-ratio:595.276/841.89}
+.page img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.row{position:absolute;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.row:hover{background:rgba(30,58,138,.06)}
+.row:focus-visible{outline:2px solid #1e3a8a}
+.row::before{content:"";position:absolute;inset:0;opacity:0;mix-blend-mode:multiply;pointer-events:none}
+.row.ok::before{background:#dcfce7;opacity:1}
+.row.ko::before{background:#fee2e2;opacity:1}
+.row::after{position:absolute;right:1cqw;top:50%;transform:translateY(-50%);font-weight:700;font-size:1.26cqw;pointer-events:none;white-space:nowrap}
+.row.ok::after{content:"✔ GIUSTA";color:#15803d}
+.row.ko::after{content:"✘ SBAGLIATA";color:#b91c1c}
+.row.chosen{box-shadow:inset 0 0 0 .25cqw rgba(30,41,59,.35)}
+.cov{position:absolute;background:#fff;display:flex;align-items:center;justify-content:center;font-size:1.45cqw;color:#9aa3b2;text-align:center}
+.cov.nohint{font-size:0}
+.done .cov,.always .cov{display:none}
+.done.always .cov{display:none}
+.anchor{position:absolute;left:0;width:1px;height:1px}
+.home{display:inline-block;font:inherit;font-size:12.5px;border-radius:6px;padding:5px 9px;background:#fff;color:#1e3a8a;text-decoration:none;cursor:pointer}.endnav{text-align:center;padding:8px 8px 70px}.endnav .home{background:#1e3a8a;color:#fff;font-size:15px;padding:11px 20px}.sp{display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:50;background:rgba(15,23,42,.72);overflow:auto;-webkit-overflow-scrolling:touch}
+.sp.on{display:block}
+.sp .box{background:#fff;max-width:900px;margin:12px auto;border-radius:10px;padding:14px 16px 20px;color:#1f2937;font-size:15px;line-height:1.45}
+.sp h2{margin:0 0 6px;font-size:19px;color:#1e3a8a}.sp h3{margin:14px 0 4px;font-size:16px;color:#1e3a8a}
+.sp img{width:100%;height:auto;display:block;border:1px solid #d8dce4;border-radius:8px;margin:8px 0}
+.sp p{margin:6px 0}.sp .x{float:right;font:inherit;font-size:14px;border:0;border-radius:6px;padding:6px 12px;background:#1e3a8a;color:#fff}
+.sp .k{background:#eef2ff;border-left:4px solid #1e3a8a;padding:8px 10px;margin:8px 0;border-radius:4px}
+.spb{background:#fbbf24!important;color:#1f2937!important;font-weight:700}
+#dlg{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(15,23,42,.6);display:none;z-index:60;padding:16px;overflow:auto}#dlg.on{display:block}#dlg .bx{max-width:520px;margin:30px auto;background:#fff;border-radius:12px;padding:16px;color:#1f2937;font:14px/1.4 -apple-system,system-ui,Helvetica,Arial,sans-serif}#dlg h3{margin:0 0 8px;font-size:16px}#dlg .ds{margin:0 0 10px;color:#4b5563;font-size:13px}#dch{margin:0 0 12px}.chp,.dac button{font:inherit;font-size:13px;border:1px solid #d97706;background:#fff7ed;color:#92400e;border-radius:8px;padding:6px 10px;margin:0 6px 6px 0;cursor:pointer}.dac button{border-color:#cbd5e1;background:#f1f5f9;color:#1f2937}.dbt{position:absolute;right:8.8%;transform:translateY(-50%);font:600 max(8.5px,1.45cqw) system-ui,-apple-system,sans-serif;background:#fff;color:#92400e;border:1px solid #d97706;border-radius:.8cqw;padding:.2em .7em;line-height:1.35;cursor:pointer;z-index:3;white-space:nowrap}.dbt.on{background:#d97706;color:#fff}.dbt:after{content:'';position:absolute;left:-8px;right:-8px;top:-9px;bottom:-9px}</style></head>
+<body>
+<header>
+<img alt="Pilota per Sempre" style="width:36px;height:36px;border-radius:8px;display:block" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAwICQsJCAwLCgsODQwOEh4UEhEREiUbHBYeLCcuLisnKyoxN0Y7MTRCNCorPVM+QkhKTk9OLztWXFVMW0ZNTkv/2wBDAQ0ODhIQEiQUFCRLMisyS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0v/wAARCAAwADADASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAAAAEFBgQC/8QAKxAAAgEDAwIFBAMBAAAAAAAAAQIDAAQRBRIxIVETIkFhcQYUgaEVYpGx/8QAFwEBAQEBAAAAAAAAAAAAAAAAAgADBP/EABkRAAMBAQEAAAAAAAAAAAAAAAABAhETEv/aAAwDAQACEQMRAD8Ay1FGKWR3rrOUdFbS3+m7TStPhuNStXvbuYgCAOVVCRnHTqTjmne/TNpqWnyXOmW0lpcxZBhLFkcgZIGeoOOKHRaPw8MVRSBB4NPB7UwHdp+oG3CxTCRoAScRuUYE9iOfg/qrdnJDc7fCmLk5wgkdnGO4LKP3WaSHcobeOCcfHpT8DAJ3jKqGHfPb5rOoTNJto20c1xLd2zF5Z0UsxR3JYsQV8pOehDe4yPel91do0qmS4gjDsyxLIcqzHzbiMdBjAzgdTWcsNY1PSwxtrrcNwGx18QHHBGeKWq6xqWoYNxdZAGdkS7B1545980ObF0RSvJYbXd4sxRlIyniOr/4GYfuomoagbnMUQdYNwIEjl2JHcn89BXP4HRjvGQobg9T2+aTw7VZi6+VsAd/enMJAqmzutNQSGGBHihdYgxII8zEuDzjsMU/5CNYPBWNQFQx7sg5BUjI6evJz69qmUU8DpSuru1mmkm+2hBYKBGrHaMDn/g/B716sb6G2dg0MRAlVl69MbSvqCTzmpdFWFpWfVohEqR2cCusRXeRuySu3JGOen+/NeNQ1CK4t3jSGKMkp1T+o29vXmplFWItP/9k="><h1>Meteorologia · interattiva</h1>
+<label>Vai a Q <input id="go" type="number" min="1" inputmode="numeric"><button id="gob">Vai</button></label>
+<label><input type="checkbox" id="alw"> Mostra sempre le spiegazioni</label>
+<button id="zm">Zoom −</button><button id="zp">Zoom +</button>
+<button id="spb" class="spb">💡 Stabile / instabile: spiegazione</button> <button id="rs">Azzera</button> <button id="db">❓ Dubbi (0)</button> <a class="home" href="../">↩ Indice delle dispense</a>
+</header>
+<div class="sp" id="sp"><div class="box"><button class="x" id="spx">Chiudi ✕</button>
+<h2>Aria stabile o instabile: come funziona</h2>
+<p>Immagina una <b>bolla d'aria</b> che una spinta (il sole sul terreno, un pendio) solleva di qualche metro. Si domanda: <b>continua a salire, si ferma o torna giù?</b> Dipende da una sola cosa: è più calda o più fredda dell'aria che la circonda?</p>
+<div id="spw"></div><p><b>Schema riassuntivo con i numeri:</b></p><img src="stab.jpg" alt="Schema aria stabile, instabile, indifferente, bolla umida">
+<h3>Il ragionamento, passo per passo</h3>
+<p><b>1. La bolla che sale si raffredda da sola.</b> Più in alto c'è meno pressione, la bolla si espande e si raffredda. Se è secca (senza nube) perde <b>1 °C ogni 100 m</b>, sempre, qualunque sia il giorno.</p>
+<p><b>2. L'aria intorno si raffredda come vuole.</b> È la temperatura dell'atmosfera ferma, e cambia da giorno a giorno: può calare 0,5 °C ogni 100 m, oppure 1,5. Questo è il <b>gradiente termico verticale</b>: ecco perché è lui il fattore che decide (la risposta B). La pressione non decide niente.</p>
+<p><b>3. Si confrontano le due temperature, quota per quota.</b> Bolla più calda dell'aria intorno = più leggera = <b>sale</b>, come un sughero sott'acqua. Bolla più fredda = più pesante = <b>scende</b>, come un sasso.</p>
+<div class="k"><b>Aria STABILE</b> (gradiente &lt; 1 °C/100 m): l'ambiente cala poco, la bolla cala di più, perde il vantaggio e torna giù. Niente moti verticali: strati, foschia, cielo piatto.<br>
+<b>Aria INSTABILE</b> (&gt; 1 °C/100 m): l'ambiente cala tanto, la bolla resta sempre più calda e sale sempre più in fretta: termiche, cumuli, temporali.<br>
+<b>INDIFFERENTE</b> (= 1): sono sempre uguali, la bolla resta dov'è.</div>
+<h3>E la bolla «satura» (umida)?</h3>
+<p>Finché non condensa si comporta come quella secca (−1 °C/100 m). Quando arriva al punto di rugiada il vapore diventa goccioline, e condensando <b>libera calore</b>: da lì in poi si raffredda solo di circa <b>0,5 °C ogni 100 m</b>. Quindi una bolla umida perde meno temperatura salendo e, se arriva abbastanza in alto, può diventare più calda dell'aria intorno anche in aria stabile e continuare a salire (riquadro 4). È la nascita di un cumulo.</p>
+<h3>Riassunto da ricordare</h3>
+<p>Secca: −1 °C/100 m · Satura: circa −0,5 °C/100 m · Aria intorno: dipende dal giorno. <b>Più calda di chi la circonda = sale. Più fredda = scende.</b></p>
+</div></div><script>(function(){var s=document.getElementById('sp'),b=document.getElementById('spb'),x=document.getElementById('spx');
+b.onclick=function(){s.className='sp on';s.scrollTop=0};x.onclick=function(){s.className='sp'};
+s.onclick=function(e){if(e.target===s)s.className='sp'}})();</script><div id="sc"></div><div id="dlg"><div class="bx"><h3 id="dtt"></h3><p class="ds"></p><div id="dch"></div><div class="dac"><button type="button" id="dclr">Togli tutti i dubbi</button><button type="button" id="dcl">Chiudi</button></div></div></div><script>window.__db=(function(){var key='spl-dubbi:'+document.title,S={},reg={},btn=document.getElementById('db'),dlg=document.getElementById('dlg');try{S=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){S={};}function save(){try{localStorage.setItem(key,JSON.stringify(S));}catch(e){}}function cnt(){var c=0,k;for(k in S)if(S[k])c++;return c;}function upd(){var k;btn.textContent='❓ Dubbi ('+cnt()+')';for(k in reg){var on=!!S[k],b=reg[k].b;b.className='dbt'+(on?' on':'');b.textContent=on?'❓ Dubbio':'❔ Dubbio';b.title=on?'Dubbio registrato: tocca per toglierlo':'Non mi è chiaro: tocca per registrare un dubbio';}}function jump(id){var r=reg[id];if(!r)return;var t=r.a.getBoundingClientRect().top+(window.pageYOffset||0)-8;window.scrollTo(0,t);}function render(){var ids=[],k;for(k in S)if(S[k])ids.push(+k);ids.sort(function(a,b){return a-b;});document.getElementById('dtt').textContent='❓ Domande con dubbio ('+ids.length+')';var ds=dlg.getElementsByTagName('p')[0];ds.textContent=ids.length?'Tocca un numero per tornare a quella domanda. I dubbi restano su questo dispositivo.':'Nessun dubbio per ora. Accanto a ogni domanda trovi il bottone ❔ Dubbio: toccalo quando non ti è chiara o non sai perché hai dato quella risposta, e qui le ritrovi tutte.';var ch=document.getElementById('dch');ch.innerHTML='';ids.forEach(function(id){var b=document.createElement('button');b.type='button';b.className='chp';b.textContent='Q'+id;b.onclick=function(){dlg.className='';jump(id);};ch.appendChild(b);});}btn.onclick=function(){render();dlg.className='on';};document.getElementById('dcl').onclick=function(){dlg.className='';};document.getElementById('dclr').onclick=function(){S={};save();upd();render();};dlg.onclick=function(e){if(e.target===dlg)dlg.className='';};return {reg:function(id,b,a){reg[id]={b:b,a:a};b.onclick=function(){S[id]=S[id]?0:1;save();upd();};upd();}};})();</script><script src="sp.js"></script>
+<div class="scroll"><div class="pages" id="pages"></div></div>
+<div class="endnav"><a class="home" href="../">↩ Torna all'indice delle dispense</a></div>
+<script>
+(function(){
+var PK=null,OFF=[],URLS=[];function SRC(p){if(!URLS[p])URLS[p]=URL.createObjectURL(new Blob([PK.slice(OFF[p][0],OFF[p][0]+OFF[p][1])],{type:'image/webp'}));return URLS[p]}
+var W=595.276,H=841.89,X0=45.354/W*100,XW=504.567/W*100;
+var NP=60,DATA=null,state={},qEls=[],zoom=1;
+var pagesEl=document.getElementById('pages');
+function pct(v){return v.toFixed(3)+'%'}
+function build(d){
+  var pageEls=[];
+  for(var p=0;p<NP;p++){
+    var el=document.createElement('div');el.className='page';
+    var im=new Image();im.alt='Pagina '+(p+1);im.decoding='async';
+    if(p>1)im.loading='lazy';
+    im.src=SRC(p);
+    el.appendChild(im);pagesEl.appendChild(el);pageEls.push(el);
+  }
+  d.quizzes.forEach(function(q,i){
+    var obj={rows:[],cov:[],q:q};
+    q.rows.forEach(function(r,k){
+      var b=document.createElement('div');b.className='row';b.tabIndex=0;b.setAttribute('role','button');
+      b.setAttribute('aria-label','Risposta '+r.L);
+      b.style.left=pct(X0);b.style.width=pct(XW);
+      b.style.top=pct((H-r.y1)/H*100);b.style.height=pct((r.y1-r.y0)/H*100);
+      b.dataset.q=i;b.dataset.k=k;
+      pageEls[r.p].appendChild(b);obj.rows.push(b);
+    });
+    q.cov.forEach(function(c,j){
+      var v=document.createElement('div');v.className='cov'+(j?' nohint':'');
+      v.dataset.q=i;
+      v.style.left=pct((c.x0-1.8)/W*100);v.style.width=pct((c.x1-c.x0+3.6)/W*100);
+      v.style.top=pct((H-c.y1-1.8)/H*100);v.style.height=pct((c.y1-c.y0+3.6)/H*100);
+      if(!j)v.textContent='Tocca una risposta per vedere la spiegazione';
+      pageEls[c.p].appendChild(v);obj.cov.push(v);
+    });
+    var a=document.createElement('div');a.className='anchor';a.style.top=pct((H-q.hy[1]-22)/H*100);
+    pageEls[q.hy[0]].appendChild(a);obj.anchor=a;(function(){var HH=(typeof ph==='function')?ph(q.hy[0]):H;var db=document.createElement('button');db.setAttribute('type','button');db.style.top=((HH-q.hy[1]-10)/HH*100).toFixed(3)+'%';pageEls[q.hy[0]].appendChild(db);window.__db.reg(q.id,db,a);})();
+    qEls.push(obj);
+  });
+  score();
+}
+function paint(i){
+  var o=qEls[i],s=state[i];
+  o.rows.forEach(function(b,k){
+    b.classList.remove('ok','ko','chosen');
+    if(s===undefined)return;
+    var ok=o.q.rows[k].ok;
+    if(ok)b.classList.add('ok');
+    if(k===s){b.classList.add('chosen');if(!ok)b.classList.add('ko');}
+  });
+  o.cov.forEach(function(v){v.style.display=(s!==undefined)?'none':''});
+}
+function score(){
+  var n=0,g=0;for(var i in state){n++;if(qEls[i].q.rows[state[i]].ok)g++;}
+  document.getElementById('sc').textContent='Risposte '+n+'/'+qEls.length+' · giuste '+g+' · '+(n?Math.round(g*100/n):0)+'%';
+}
+function pick(i,k){state[i]=k;paint(i);score();}
+pagesEl.addEventListener('click',function(e){
+  var b=e.target.closest('.row');if(!b)return;pick(+b.dataset.q,+b.dataset.k);
+});
+pagesEl.addEventListener('keydown',function(e){
+  if(e.key!=='Enter'&&e.key!==' ')return;var b=e.target.closest('.row');if(!b)return;e.preventDefault();pick(+b.dataset.q,+b.dataset.k);
+});
+document.getElementById('alw').addEventListener('change',function(){
+  pagesEl.classList.toggle('always',this.checked);
+});
+document.getElementById('rs').addEventListener('click',function(){
+  state={};qEls.forEach(function(o,i){paint(i)});score();
+});
+function setZ(z){zoom=Math.max(1,Math.min(3,z));document.documentElement.style.setProperty('--z',zoom)}
+document.getElementById('zp').addEventListener('click',function(){setZ(zoom+.4)});
+document.getElementById('zm').addEventListener('click',function(){setZ(zoom-.4)});
+function go(){
+  var n=+document.getElementById('go').value;if(!n)return;
+  for(var i=0;i<qEls.length;i++)if(qEls[i].q.id===n){qEls[i].anchor.scrollIntoView({block:'start'});window.scrollBy(0,-8);return;}
+}
+document.getElementById('gob').addEventListener('click',go);
+document.getElementById('go').addEventListener('keydown',function(e){if(e.key==='Enter')go()});
+fetch('data.json').then(function(r){return r.json()}).then(function(d){return fetch('pack.bin').then(function(r){return r.arrayBuffer()}).then(function(b){PK=b;OFF=d.off;NP=d.pages;build(d)})}).catch(function(){pagesEl.textContent='Impossibile caricare i dati.'});
+})();
+</script></body></html>
