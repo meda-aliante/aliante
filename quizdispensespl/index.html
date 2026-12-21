@@ -1,0 +1,504 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dispense definitive SPL · interattive</title>
+<meta name="claude:search" content="Indice interattivo delle nove dispense per l\'esame di pilota di aliante SPL, con una simulazione d\'esame da 120 domande a tempo. Alla fine si ottiene un rapporto per materia, da salvare in PDF e inoltrare all\'istruttore. Somiglia a un simulatore di quiz per la patente.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;background:#f6f8f8;color:#1b2b2b;-webkit-text-size-adjust:100%}
+main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+.head{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:6px}
+.head img{width:64px;height:64px;border-radius:14px;margin-right:12px;display:block}
+h1{font-size:1.3rem;margin:0;color:#0f766e;line-height:1.2}
+.by{font-size:.85rem;color:#445;margin-top:3px;font-style:italic}
+p{margin:0 0 14px;color:#556;font-size:.92rem}
+small{display:block;font-weight:400;font-size:.78rem;color:#667;margin-top:2px}
+a.d{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;background:#fff;border:1px solid #dce6e6;border-radius:12px;padding:13px;margin-bottom:9px;text-decoration:none;color:inherit}
+.n{width:28px;height:28px;border-radius:8px;background:#0f766e;color:#fff;text-align:center;line-height:28px;font-weight:600;font-size:.9rem;-webkit-flex:none;flex:none;margin-right:12px}
+.t{-webkit-flex:1;flex:1;font-weight:600}
+.g{color:#0f766e;font-size:1.4rem}
+footer{margin-top:18px;font-size:.8rem;color:#778}
+.sim{background:#0b3d62;color:#fff;border-radius:14px;padding:16px;margin:18px 0 14px}
+.sim h2{margin:0 0 6px;font-size:1.1rem}
+.sim p{color:#d6e6f2;margin:0 0 10px;font-size:.88rem}
+.sim ul{margin:0 0 12px;padding-left:18px;font-size:.85rem;color:#d6e6f2}
+.btn{display:inline-block;border:0;border-radius:10px;background:#0f766e;color:#fff;font-size:1rem;font-weight:600;padding:12px 18px;cursor:pointer;font-family:inherit}
+.btn.alt{background:#fff;color:#0f766e;border:1px solid #0f766e}
+.btn.red{background:#b42318}
+.btn.big{width:100%}
+.btn[disabled]{opacity:.45}
+#app{display:none}
+.bar{position:-webkit-sticky;position:sticky;top:0;z-index:5;background:#0b3d62;color:#fff;margin:-16px -14px 12px;padding:10px 14px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between}
+.bar .tm{font-variant-numeric:tabular-nums;font-size:1.35rem;font-weight:700}
+.bar .tm.low{color:#ffb4a8}
+.bar .pr{font-size:.8rem;color:#cfe}
+.card{background:#fff;border:1px solid #dce6e6;border-radius:12px;padding:14px;margin-bottom:12px}
+.mat{font-size:.74rem;font-weight:700;color:#0f766e;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.qt{font-size:1.02rem;font-weight:600;line-height:1.4;margin-bottom:10px}
+.fig{display:block;max-width:100%;height:auto;margin:6px auto 12px;border:1px solid #e3e9e9;border-radius:6px;background:#fff}
+.opt{display:block;width:100%;text-align:left;background:#f4f8f8;border:2px solid #dce6e6;border-radius:10px;padding:11px 12px;margin-bottom:8px;font-size:.96rem;line-height:1.35;color:#1b2b2b;cursor:pointer;font-family:inherit}
+.opt b{display:inline-block;width:1.5em;color:#0f766e}
+.opt.sel{border-color:#0f766e;background:#e0f3ef}
+.nav{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;margin-bottom:12px}
+.nav .btn{padding:10px 14px;font-size:.92rem}
+.grid{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -3px}
+.grid button{width:34px;height:34px;margin:3px;border-radius:8px;border:1px solid #c9d6d6;background:#fff;font-size:.78rem;font-family:inherit;cursor:pointer;padding:0;color:#1b2b2b}
+.grid button.ans{background:#cdeee8;border-color:#0f766e}
+.grid button.flag{border:2px solid #d97706}
+.grid button.cur{outline:2px solid #0b3d62}
+.row{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center;padding:9px 0;border-bottom:1px solid #eef2f2;font-size:.92rem}
+.row:last-child{border:0}
+.pill{display:inline-block;border-radius:20px;padding:3px 10px;font-size:.78rem;font-weight:700}
+.ok{background:#d9f5e6;color:#067647}.ko{background:#fde4e1;color:#b42318}
+.big1{font-size:1.5rem;font-weight:800;margin:4px 0}
+.rv{border-left:5px solid #b42318}
+.rv .yo{color:#b42318;font-size:.9rem;margin:4px 0}
+.rv .co{color:#067647;font-size:.92rem;font-weight:600;margin:4px 0}
+.rv .ex{background:#eef6f4;border-radius:8px;padding:10px;margin-top:8px;font-size:.9rem;line-height:1.45}
+.rv .ex b{color:#0f766e}
+.ref{font-size:.76rem;color:#778;margin-top:6px}
+.flt{margin:0 0 10px}
+.flt button{margin:0 6px 6px 0;border:1px solid #c9d6d6;background:#fff;border-radius:18px;padding:6px 12px;font-size:.82rem;font-family:inherit;cursor:pointer}
+.flt button.on{background:#0f766e;color:#fff;border-color:#0f766e}
+.warn{background:#fff7e6;border:1px solid #f5c26b;border-radius:10px;padding:12px;margin-bottom:12px;font-size:.92rem}
+.st{margin:26px 0 12px}.st h2{margin:0 0 6px;font-size:1.7rem;line-height:1.15;color:#0f766e}.st p{margin:0;font-size:.95rem;color:#445}.opt{padding:7px 10px;margin:5px 0;border:1px solid #d5dde0;border-radius:8px;font-size:15px}.opt.okk{background:#e1f3e8;border-color:#2e7d5b;font-weight:600}.opt.bad{background:#fde7e7;border-color:#c0392b}.ex2{margin-top:8px;padding:8px 10px;background:#f4f1fa;border-radius:8px;font-size:15px}
+.shr input[type=text],.ist textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #c9d6d6;border-radius:10px;margin:6px 0 10px;background:#fff}.ist textarea{height:84px}
+.shr .btn,.ist .btn{margin:0 8px 8px 0}.msg{font-size:.85rem;color:#067647;margin-top:4px}.msg.er{color:#b42318}.cpy{width:100%;height:60px;font-size:12px;font-family:monospace;margin-top:8px}
+.rep .hd2{border-left:5px solid #0f766e}.rep .tiny{font-size:.8rem;color:#667}
+@media print{body{background:#fff}main{max-width:none;padding:0}.noprint,.bar,.flt{display:none!important}.card{break-inside:avoid;page-break-inside:avoid;border:1px solid #bbb}.opt{break-inside:avoid}}
+.cp{padding:6px 10px;margin-bottom:5px;border-left-width:4px}.cp .qt{font-size:.88rem;margin:2px 0 3px;line-height:1.3}.cp .mat{font-size:.68rem;margin-bottom:2px}.cp .l{font-size:.82rem;line-height:1.3;margin:1px 0}.cp .l.g{color:#067647;font-weight:600}.cp .l.r{color:#b42318}
+@media print{@page{margin:10mm}.cp{margin-bottom:3px}}
+</style></head><body><main>
+<div id="home">
+<div class="head"><img src="logo.jpg" alt="Scuola di volo Pilota per Sempre"><div><h1>Dispense definitive SPL</h1></div></div>
+<p>Le nove materie d'esame, in versione interattiva: la risposta si colora solo dopo averla toccata.</p>
+<p style="margin-top:-6px"><b>1.135 domande in totale</b>, di cui 4 ricordate a memoria dopo l'esame. È una raccolta di domande di studio, non ufficiale.</p>
+<div class="sim"><h2>Simulazione d'esame</h2>
+<p>120 domande scelte a caso da tutte le dispense, con lo stesso numero di domande per materia dell'esame vero.</p>
+<ul><li>Regolamentazione 16 · Prestazioni umane 8 · Meteorologia 20 · Comunicazioni radio 12 · Principi del volo 12 · Procedure operative 12 · Prestazioni e pianificazione 8 · Nozioni generali sull'aeromobile 12 · Navigazione 20</li><li>Tempo: 3 ore esatte dal momento in cui parti</li><li>Soglia di superamento: 75% in ogni materia</li><li>Alla fine: risultato per materia e correzione commentata degli errori</li></ul>
+<button class="btn big" id="go" disabled>Caricamento domande…</button></div>
+
+<div class="st"><h2>Studia e allenati</h2><p>Le nove dispense: ogni domanda del quiz con la risposta giusta, la spiegazione e gli schemi. Leggi, tocca la risposta, controlla subito perché.</p></div>
+<a class="d" href="regolamentazione/"><span class="n">1</span><span class="t">Regolamentazione<small>169 domande · tratte da QuizAir (+1 dalla memoria dell'esame)</small></span><span class="g">›</span></a><a class="d" href="prestazioni-umane/"><span class="n">2</span><span class="t">Prestazioni umane<small>100 domande · tratte da QuizAir</small></span><span class="g">›</span></a><a class="d" href="meteorologia/"><span class="n">3</span><span class="t">Meteorologia<small>133 domande · tratte da Questionario ministeriale SPL</small></span><span class="g">›</span></a><a class="d" href="comunicazioni/"><span class="n">4</span><span class="t">Comunicazioni radio<small>70 domande · tratte da QuizAir</small></span><span class="g">›</span></a><a class="d" href="principi-del-volo/"><span class="n">5</span><span class="t">Principi del volo<small>181 domande · tratte da Questionario ministeriale SPL (+1 dalla memoria dell'esame)</small></span><span class="g">›</span></a><a class="d" href="procedure-operative/"><span class="n">6</span><span class="t">Procedure operative<small>83 domande · tratte da QuizAir</small></span><span class="g">›</span></a><a class="d" href="prestazioni-pianificazione/"><span class="n">7</span><span class="t">Prestazioni e pianificazione<small>66 domande · tratte da QuizAir (+1 dalla memoria dell'esame)</small></span><span class="g">›</span></a><a class="d" href="nozioni-aeromobile/"><span class="n">8</span><span class="t">Nozioni generali sull'aeromobile<small>80 domande · tratte da Questionario ministeriale SPL</small></span><span class="g">›</span></a><a class="d" href="navigazione/"><span class="n">9</span><span class="t">Navigazione<small>253 domande · tratte da QuizAir (+1 dalla memoria dell'esame)</small></span><span class="g">›</span></a>
+<footer>Raccolta di domande di studio, non ufficiale.</footer>
+</div>
+<div id="app"></div>
+</main>
+<script>
+(function(){
+var SUBJ=["Regolamentazione", "Prestazioni umane", "Meteorologia", "Comunicazioni radio", "Principi del volo", "Procedure operative", "Prestazioni e pianificazione", "Nozioni generali sull'aeromobile", "Navigazione"];
+var COUNT=[16, 8, 20, 12, 12, 12, 8, 12, 20];
+var TOTAL_MS=3*60*60*1000, PASS=0.75, KEY="spl_sim_v2";
+var Q=null, st=null, tick=null;
+var home=document.getElementById("home"), app=document.getElementById("app"), go=document.getElementById("go");
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+function clear(n){while(n.firstChild)n.removeChild(n.firstChild);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function drop(){try{localStorage.removeItem(KEY);}catch(e){}}
+function load(){try{var s=localStorage.getItem(KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function pad(n){return n<10?"0"+n:""+n;}
+function fmt(ms){if(ms<0)ms=0;var s=Math.floor(ms/1000);return Math.floor(s/3600)+":"+pad(Math.floor(s%3600/60))+":"+pad(s%60);}
+function pick(){
+ var by=[],i;for(i=0;i<SUBJ.length;i++)by.push([]);
+ for(i=0;i<Q.length;i++)by[Q[i].s].push(i);
+ var ids=[];
+ for(i=0;i<SUBJ.length;i++){shuffle(by[i]);ids=ids.concat(by[i].slice(0,COUNT[i]));}
+ return ids;
+}
+/*SHR*/
+var VIEW_URL="./";
+function b64e(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function b64d(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return decodeURIComponent(escape(atob(s)));}
+function pad3(s){while(s.length<3)s="0"+s;return s;}
+function curR(){return {n:st.name||"",s:st.start,e:st.ended,ids:st.ids,ans:st.ans,flag:st.flag||{}};}
+function encodeR(R){
+ var qs="",cs="",i,a;
+ for(i=0;i<R.ids.length;i++){var q=Q[R.ids[i]];qs+=pad3((q.s*1000+q.n).toString(36));a=R.ans[i];cs+=String.fromCharCode(97+(a===undefined?4:a)+(R.flag[i]?5:0));}
+ return "SPL1:"+b64e(JSON.stringify({v:1,n:R.n,s:R.s,e:R.e,q:qs,c:cs}));
+}
+function decodeR(code){
+ var m=/SPL1:([A-Za-z0-9_\-]+)/.exec(code);if(!m)return null;
+ try{
+  var p=JSON.parse(b64d(m[1])),map={},i;
+  for(i=0;i<Q.length;i++)map[Q[i].s*1000+Q[i].n]=i;
+  var R={n:p.n||"",s:p.s,e:p.e,ids:[],ans:{},flag:{}};
+  for(i=0;i<p.q.length/3;i++){
+   var idx=map[parseInt(p.q.substr(i*3,3),36)];if(idx===undefined)return null;R.ids.push(idx);
+   var v=p.c.charCodeAt(i)-97;if(v>=5){R.flag[i]=1;v-=5;}if(v<4)R.ans[i]=v;
+  }
+  return R.ids.length?R:null;
+ }catch(e){return null;}
+}
+function summ(R){
+ var per=[],i;for(i=0;i<SUBJ.length;i++)per.push({ok:0,tot:0});
+ for(i=0;i<R.ids.length;i++){var q=Q[R.ids[i]];per[q.s].tot++;if(R.ans[i]===q.c)per[q.s].ok++;}
+ var ok=0,tt=0,pass=true;for(i=0;i<per.length;i++){if(!per[i].tot)continue;ok+=per[i].ok;tt+=per[i].tot;if(per[i].ok/per[i].tot<PASS-1e-9)pass=false;}
+ return {per:per,ok:ok,tt:tt,pass:pass};
+}
+function copyText(t,box){
+ var ok=false;
+ try{var ta=box||document.createElement("textarea");if(!box){ta.value=t;document.body.appendChild(ta);}ta.focus();ta.select();ta.setSelectionRange(0,t.length);ok=document.execCommand("copy");if(!box)document.body.removeChild(ta);}catch(e){}
+ if(!ok){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t)["catch"](function(){});ok=true;}}catch(e){}}
+ return ok;
+}
+function shareCard(){
+ var c=el("div","card shr noprint");c.appendChild(el("div","mat","Salva il rapporto per il tuo istruttore"));
+ c.appendChild(el("p","","Scrivi il tuo nome (facoltativo), poi tocca \u00abSalva il PDF del rapporto\u00bb e inoltralo al tuo istruttore con WhatsApp, mail o come preferisci. Nel PDF trovi il riepilogo per materia, le risposte sbagliate, le domande con dubbio e tutto il compito."));
+ var inp=el("input");inp.type="text";inp.placeholder="Nome e cognome (facoltativo)";inp.value=st.name||"";inp.maxLength=60;inp.oninput=function(){st.name=inp.value;save();};c.appendChild(inp);
+ var msg=el("div","msg");
+ var sb=el("button","btn big","Salva il PDF del rapporto");sb.style.display="block";sb.style.marginBottom="8px";sb.onclick=function(){savePdf(curR(),[],"",msg);};
+ var rb=el("button","btn alt","Vedi il rapporto a schermo");rb.onclick=function(){showReport(curR(),true);};
+ c.appendChild(sb);c.appendChild(rb);c.appendChild(msg);
+ return c;
+}
+function showReport(R,mine){
+ stopTick();home.style.display="none";app.style.display="block";clear(app);document.body.className="rep";
+ var S=summ(R),n=R.ids.length,i,used=(R.e&&R.s)?Math.max(0,Math.min(R.e-R.s,TOTAL_MS)):0;
+ var top=el("div","noprint");
+ var bk=el("button","btn alt",mine?"↩ Torna al risultato":"↩ Torna alla home");bk.onclick=function(){document.body.className="";if(mine)showResult();else goHome();};
+ var pmsg=el("div","msg");var pb=el("button","btn","Salva come PDF");pb.onclick=function(){var lb="";for(var z=0;z<LB.length;z++)if(LB[z][0]===cur)lb=LB[z][1];savePdf(R,[],"",pmsg);};
+ top.appendChild(bk);top.appendChild(pb);top.appendChild(pmsg);top.appendChild(el("div","tiny","Il PDF \u00e8 sempre completo: riepilogo per materia, blocchi \"Risposte sbagliate\" e \"Domande con dubbio\" e poi tutte le domande nell'ordine di svolgimento, con figure e risposte.")).style.margin="0 0 10px";
+ app.appendChild(top);
+ var h=el("div","card hd2");h.appendChild(el("div","mat","Rapporto simulazione d'esame SPL"));
+ h.appendChild(el("div","big1",R.n||"Allievo senza nome"));
+ var d=R.s?new Date(R.s):null;
+ h.appendChild(el("div","",(d?d.toLocaleDateString("it-IT")+" "+pad(d.getHours())+":"+pad(d.getMinutes())+" · ":"")+(used?"tempo impiegato "+fmt(used)+" · ":"")+S.ok+" su "+S.tt+" ("+Math.round(S.ok*100/S.tt)+"%) · "+(S.pass?"esame superato ✔":"esame non superato")));
+ app.appendChild(h);
+ var t=el("div","card");t.appendChild(el("div","mat","Esito per materia"));
+ for(i=0;i<S.per.length;i++){var p=S.per[i];if(!p.tot)continue;var pc=Math.round(p.ok*100/p.tot),r=el("div","row");r.appendChild(el("div","",SUBJ[i]+" ("+p.ok+" su "+p.tot+")"));r.appendChild(el("span","pill "+(p.ok/p.tot>=PASS-1e-9?"ok":"ko"),(p.ok/p.tot>=PASS-1e-9?"Superata ":"Non superata ")+pc+"%"));t.appendChild(r);}
+ app.appendChild(t);
+ var cnt={rev:0,bad:0,non:0,fl:0,ok:0,all:n};
+ var kinds=[];
+ for(i=0;i<n;i++){var q=Q[R.ids[i]],a=R.ans[i],k={bad:a!==undefined&&a!==q.c,non:a===undefined,fl:!!R.flag[i],ok:a===q.c};k.rev=k.bad||k.non||k.fl;kinds.push(k);if(k.bad)cnt.bad++;if(k.non)cnt.non++;if(k.fl)cnt.fl++;if(k.ok)cnt.ok++;if(k.rev)cnt.rev++;}
+ var flt=el("div","flt");app.appendChild(flt);var list=el("div","");app.appendChild(list);var cur="rev",full=false,curList=[];
+ var LB=[["rev","Da rivedere"],["bad","Sbagliate"],["non","Non date"],["fl","Dubbi"],["ok","Giuste"],["all","Tutte"]];
+ function draw(){
+  clear(flt);clear(list);curList=[];
+  if(mine){var tg=el("button",full?"on":"",full?"✔ Con spiegazioni e figure":"Solo domande e risposte");tg.style.borderStyle="dashed";tg.onclick=function(){full=!full;draw();};flt.appendChild(tg);}
+  for(var b=0;b<LB.length;b++){(function(key,lab){var bt=el("button",cur===key?"on":"",lab+" ("+cnt[key]+")");bt.onclick=function(){cur=key;draw();};flt.appendChild(bt);})(LB[b][0],LB[b][1]);}
+  var shown=0;
+  for(var j=0;j<n;j++){if(cur!=="all"&&!kinds[j][cur])continue;shown++;curList.push(j);list.appendChild(rcard(R,j,kinds[j],full,!mine));}
+  if(!shown)list.appendChild(el("div","card","Nessuna domanda in questo elenco."));
+ }
+ draw();window.scrollTo(0,0);
+}
+function rcard(R,j,k,full,inst){
+ var q=Q[R.ids[j]],a=R.ans[j],L=String.fromCharCode,i,cd=el("div",full?"card rv":"card rv cp");
+ if(inst){
+  cd.className="card rv cp";if(k.ok)cd.style.borderLeftColor="#067647";
+  cd.appendChild(el("div","mat",SUBJ[q.s]+" · domanda "+(j+1)+(k.fl?"  ❓ dubbio":"")+" · "+(k.ok?"giusta":(k.non?"non data":"sbagliata"))));
+  cd.appendChild(el("div","qt",q.q));
+  if(q.f){var im0=el("img","fig");im0.src=figSrc(q.f);im0.style.maxHeight="190px";im0.style.width="auto";im0.onerror=function(){if(FIGS&&FIGS[q.f]&&this.src.indexOf("data:")!==0)this.src=FIGS[q.f];};im0.alt="Figura della domanda";cd.appendChild(im0);}
+  for(i=0;i<q.o.length;i++)cd.appendChild(el("div","l"+(i===q.c?" g":(i===a?" r":"")),L(65+i)+") "+q.o[i]+(i===q.c?"  ✔ giusta":(i===a?"  ✘ risposta dell'allievo":""))));
+  if(a===undefined)cd.appendChild(el("div","l r","Non ha risposto."));
+  return cd;
+ }
+ if(!full){
+  if(k.ok)cd.style.borderLeftColor="#067647";
+  cd.appendChild(el("div","mat",SUBJ[q.s]+" · domanda "+(j+1)+(k.fl?"  ❓ dubbio":"")+" · "+(k.ok?"giusta":(k.non?"non data":"sbagliata"))));
+  cd.appendChild(el("div","qt",q.q));
+  if(!k.ok)cd.appendChild(el("div","l r",a===undefined?"✘ Non ha risposto":"✘ Risposta dell'allievo: "+L(65+a)+") "+q.o[a]));
+  cd.appendChild(el("div","l g","✔ Giusta: "+L(65+q.c)+") "+q.o[q.c]));
+  return cd;
+ }
+ if(k.ok)cd.style.borderLeftColor="#067647";
+ cd.appendChild(el("div","mat",SUBJ[q.s]+" · domanda "+(j+1)+(k.fl?"  ❓ dubbio":"")+" · "+(k.ok?"giusta":(k.non?"non data":"sbagliata"))));
+ cd.appendChild(el("div","qt",q.q));
+ if(q.f){var im=el("img","fig");im.src=figSrc(q.f);im.onerror=function(){if(FIGS&&FIGS[q.f]&&this.src.indexOf("data:")!==0)this.src=FIGS[q.f];};im.alt="Figura della domanda";cd.appendChild(im);}
+ for(i=0;i<q.o.length;i++)cd.appendChild(el("div","opt"+(i===q.c?" okk":(i===a?" bad":"")),L(65+i)+") "+q.o[i]+(i===q.c?"  ✔ giusta":(i===a?"  ✘ risposta dell'allievo":""))));
+ var ex=el("div","ex");ex.appendChild(el("b","","Perché è giusta. "));ex.appendChild(document.createTextNode(q.e2||q.e));cd.appendChild(ex);
+ if(q.t){var t=el("div","ex2");t.appendChild(el("b","","Da ricordare. "));t.appendChild(document.createTextNode(q.t));cd.appendChild(t);}
+ cd.appendChild(el("div","ref","Dispensa "+SUBJ[q.s]+", quiz "+q.n));
+ return cd;
+}
+function openCode(){
+ var ta=document.getElementById("icode"),msg=document.getElementById("imsg");
+ if(!Q){msg.className="msg er";msg.textContent="Attendi il caricamento delle domande e riprova.";return;}
+ var R=decodeR(ta.value);
+ if(!R){msg.className="msg er";msg.textContent="Non riconosco il codice. Incolla tutto il messaggio ricevuto, compresa la parte che inizia con SPL1:";return;}
+ msg.textContent="";showReport(R,false);
+}
+
+/*PDFGEN*/
+var PW={"H": [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584, 761, 556, 500, 222, 556, 333, 1000, 556, 556, 333, 1000, 667, 333, 1000, 500, 611, 500, 500, 222, 222, 333, 333, 350, 556, 1000, 333, 1000, 500, 333, 944, 500, 500, 667, 278, 333, 556, 556, 556, 556, 260, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 556, 537, 278, 333, 333, 365, 556, 834, 834, 834, 611, 667, 667, 667, 667, 667, 667, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 500, 556, 556, 556, 556, 278, 278, 278, 278, 556, 556, 556, 556, 556, 556, 556, 584, 611, 556, 556, 556, 556, 500, 556, 500], "B": [278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584, 761, 556, 500, 278, 556, 500, 1000, 556, 556, 333, 1000, 667, 333, 1000, 500, 611, 500, 500, 278, 278, 500, 500, 350, 556, 1000, 333, 1000, 556, 333, 944, 500, 500, 667, 278, 333, 556, 556, 556, 556, 280, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 611, 556, 278, 333, 333, 365, 556, 834, 834, 834, 611, 722, 722, 722, 722, 722, 722, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 556, 556, 556, 556, 556, 278, 278, 278, 278, 611, 611, 611, 611, 611, 611, 611, 584, 611, 611, 611, 611, 611, 556, 611, 556]};
+var CP={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:136,8240:137,352:138,8249:139,338:140,381:142,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151,732:152,8482:153,353:154,8250:155,339:156,382:158,376:159};
+function cpc(ch){var c=ch.charCodeAt(0);if(c<256&&!(c>=128&&c<160))return c;if(CP[c])return CP[c];if(c===10003||c===10004)return 42;if(c===9733)return 42;if(c===8594)return 45;return 63;}
+function tw(s,bold,sz){var t=bold?PW.B:PW.H,w=0,i;for(i=0;i<s.length;i++){var c=cpc(s.charAt(i));w+=(c>=32?t[c-32]:500);}return w*sz/1000;}
+function wrapT(s,bold,sz,maxw){
+ var words=String(s).replace(/\s+/g," ").split(" "),lines=[],cur="",i,w;
+ for(i=0;i<words.length;i++){w=words[i];
+  var t=cur?cur+" "+w:w;
+  if(tw(t,bold,sz)<=maxw||!cur){
+   if(!cur&&tw(w,bold,sz)>maxw){ // spezza parola lunga
+    var piece="";for(var k=0;k<w.length;k++){if(tw(piece+w.charAt(k),bold,sz)>maxw){lines.push(piece);piece="";}piece+=w.charAt(k);}cur=piece;
+   }else cur=t;
+  }else{lines.push(cur);cur=w;}
+ }
+ if(cur)lines.push(cur);return lines;
+}
+function jpgInfo(b64){
+ var bin=atob(b64),n=bin.length,u=new Uint8Array(n),i;for(i=0;i<n;i++)u[i]=bin.charCodeAt(i);
+ var p=2;while(p<n){if(u[p]!==255){p++;continue;}var m=u[p+1];if(m>=192&&m<=207&&m!==196&&m!==200&&m!==204){return {w:u[p+7]*256+u[p+8],h:u[p+5]*256+u[p+6],c:u[p+9],d:u,bits:u[p+4]};}var L=u[p+2]*256+u[p+3];p+=2+L;}
+ return null;
+}
+function buildPdf(R,list,title){
+ var A4W=595.28,A4H=841.89,M=38,CW=A4W-2*M;
+ var pages=[],cur=null,y=0,imgs=[],pageNo=0,imgCache={};
+ function newPage(){pageNo++;cur={ops:[],im:[]};pages.push(cur);y=A4H-M;
+  cur.ops.push("0.42 0.45 0.5 rg BT /F1 7.5 Tf "+M+" 22 Td ("+esc("Manuale SPL - Rapporto simulazione d'esame"+(R.n?" - "+R.n:""))+") Tj ET");
+  cur.ops.push("BT /F1 7.5 Tf "+(A4W-M-30)+" 22 Td (pag. "+pageNo+") Tj ET");}
+ function esc(s){var o="",i,c;for(i=0;i<s.length;i++){c=cpc(s.charAt(i));if(c===40||c===92||c===41)o+="\\"+String.fromCharCode(c);else if(c<32||c>126)o+="\\"+("00"+c.toString(8)).slice(-3);else o+=String.fromCharCode(c);}return o;}
+ function color(h){var r=parseInt(h.substr(0,2),16)/255,g=parseInt(h.substr(2,2),16)/255,b=parseInt(h.substr(4,2),16)/255;return r.toFixed(3)+" "+g.toFixed(3)+" "+b.toFixed(3);}
+ function txt(s,x,yy,bold,sz,col){cur.ops.push(color(col)+" rg BT /"+(bold?"F2":"F1")+" "+sz+" Tf "+x.toFixed(1)+" "+yy.toFixed(1)+" Td ("+esc(s)+") Tj ET");}
+ function rect(x,yy,w,h,col){cur.ops.push(color(col)+" rg "+x.toFixed(1)+" "+yy.toFixed(1)+" "+w.toFixed(1)+" "+h.toFixed(1)+" re f");}
+ function need(h){if(!cur||y-h<M+14)newPage();}
+ function para(s,bold,sz,col,x,maxw,lead){var L=wrapT(s,bold,sz,maxw),i;for(i=0;i<L.length;i++){need(lead);y-=lead;txt(L[i],x,y,bold,sz,col);}}
+ newPage();
+ txt("Rapporto simulazione d'esame SPL",M,y-16,true,16,"0F766E");y-=26;
+ txt(R.n||"Allievo senza nome",M,y-14,true,12.5,"1B2B2B");y-=22;
+ var S=summ(R),d=R.s?new Date(R.s):null,used=(R.e&&R.s)?Math.max(0,Math.min(R.e-R.s,TOTAL_MS)):0;
+ para((d?d.toLocaleDateString("it-IT")+" "+pad(d.getHours())+":"+pad(d.getMinutes())+" - ":"")+(used?"tempo impiegato "+fmt(used)+" - ":"")+S.ok+" su "+S.tt+" ("+Math.round(S.ok*100/S.tt)+"%) - "+(S.pass?"esame superato":"esame non superato"),false,9.5,"333333",M,CW,13);
+ y-=6;
+ var i;for(i=0;i<S.per.length;i++){var p=S.per[i];if(!p.tot)continue;var pc=Math.round(p.ok*100/p.tot),ok=p.ok/p.tot>=PASS-1e-9;need(14);y-=13;txt(SUBJ[i]+" ("+p.ok+" su "+p.tot+")",M,y,false,9.5,"1B2B2B");txt((ok?"Superata ":"Non superata ")+pc+"%",M+300,y,true,9.5,ok?"067647":"B42318");}
+ function sect(t,sub){need(90);y-=10;rect(M,y-30,CW,36,"0F766E");txt(t,M+10,y-20,true,24,"FFFFFF");y-=42;if(sub){para(sub,false,8.5,"555555",M,CW,11);}y-=4;}
+ function drawQ(j){
+  var q=Q[R.ids[j]],a=R.ans[j],ok2=a===q.c,non=a===undefined,fl=!!R.flag[j];
+  var lines=[],L=String.fromCharCode;
+  var head=SUBJ[q.s]+" - domanda "+(j+1)+(fl?" - DUBBIO":"")+" - "+(ok2?(fl?"giusta, ma con dubbio dell'allievo":"giusta"):(non?"non data":"sbagliata"));
+  var ql=wrapT(q.q,true,9.5,CW-12),h=11+ql.length*12.5;
+  var im=null,iw=0,ih=0;
+  if(q.f&&FIGS&&FIGS[q.f]){var info=jpgInfo(FIGS[q.f].split(",")[1]);if(info){iw=info.w;ih=info.h;var sc=Math.min(300/iw,165/ih,1);iw=iw*sc;ih=ih*sc;im=info;h+=ih+8;}}
+  var ol=[],k;for(k=0;k<q.o.length;k++){var tag=k===q.c?"  [GIUSTA]":(k===a?"  [risposta dell'allievo]":"");ol.push({t:wrapT(L(65+k)+") "+q.o[k]+tag,k===q.c||k===a,9,CW-24),g:k===q.c,r:k===a&&k!==q.c});h+=ol[k].t.length*11.5+2;}
+  if(non)h+=11;
+  h+=8;
+  need(Math.min(h,A4H-2*M-20));
+  var top=y,bar=ok2?"067647":(non?"B45309":"B42318");
+  y-=11;txt(head,M+8,y,true,7.5,"0F766E");
+  for(k=0;k<ql.length;k++){y-=12.5;txt(ql[k],M+8,y,true,9.5,"1B2B2B");}
+  if(im){y-=4;var ix=imgCache[q.f];if(!ix){imgs.push(im);ix=imgs.length;imgCache[q.f]=ix;}cur.im.push({n:ix,x:M+8,y:y-ih,w:iw,h:ih});y-=ih+4;}
+  for(k=0;k<ol.length;k++){var o=ol[k],col=o.g?"067647":(o.r?"B42318":"333333");for(var m=0;m<o.t.length;m++){y-=11.5;txt(o.t[m],M+20,y,o.g||o.r,9,col);}y-=2;}
+  if(non){y-=11;txt("Non ha risposto.",M+20,y,true,9,"B42318");}
+  rect(M,y-4,3,top-y+4,bar);y-=10;
+ }
+ var rv=[],sg=[],allj=[];for(i=0;i<R.ids.length;i++){allj.push(i);var qq=Q[R.ids[i]],aa=R.ans[i];if(aa!==qq.c)rv.push(i);if(R.flag[i])sg.push(i);}
+ y-=8;sect("RISPOSTE SBAGLIATE ("+rv.length+")","Risposte sbagliate e domande non date, con figura e risposte. Verde = risposta corretta, rosso = risposta data dall'allievo. La scritta DUBBIO indica una domanda su cui l'allievo ha dichiarato un dubbio.");
+ if(!rv.length){para("Nessuna risposta sbagliata.",false,9.5,"333333",M,CW,13);}
+ for(i=0;i<rv.length;i++)drawQ(rv[i]);
+ y-=6;sect("DOMANDE CON DUBBIO ("+sg.length+")","Tutte le domande su cui l'allievo ha dichiarato un dubbio (non mi è chiaro, risposta incerta), giuste o sbagliate. Quelle sbagliate compaiono anche nel blocco precedente.");
+ if(!sg.length){para("Nessun dubbio dichiarato.",false,9.5,"333333",M,CW,13);}
+ for(i=0;i<sg.length;i++)drawQ(sg[i]);
+ newPage();sect("COMPITO COMPLETO ("+allj.length+" domande)","Tutte le domande nell'ordine di svolgimento, comprese quelle già mostrate nel blocco precedente.");
+ for(i=0;i<allj.length;i++)drawQ(allj[i]);
+ // assemble
+ var chunks=[],off=0,offs=[];
+ function w(s){var b=new Uint8Array(s.length),k;for(k=0;k<s.length;k++)b[k]=s.charCodeAt(k)&255;chunks.push(b);off+=b.length;}
+ function wb(b){chunks.push(b);off+=b.length;}
+ function obj(n,body){offs[n]=off;w(n+" 0 obj\n"+body+"\nendobj\n");}
+ var nP=pages.length,nI=imgs.length;
+ // obj ids: 1 catalog,2 pages,3 F1,4 F2, 5.. images, then page+content pairs
+ w("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n");
+ obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+ var kids=[],base=5+nI,k2;for(k2=0;k2<nP;k2++)kids.push((base+2*k2)+" 0 R");
+ obj(2,"<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+nP+" >>");
+ obj(3,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+ obj(4,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+ for(k2=0;k2<nI;k2++){var I=imgs[k2];offs[5+k2]=off;w((5+k2)+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+I.w+" /Height "+I.h+" /ColorSpace /"+(I.c===1?"DeviceGray":"DeviceRGB")+" /BitsPerComponent "+I.bits+" /Filter /DCTDecode /Length "+I.d.length+" >>\nstream\n");wb(I.d);w("\nendstream\nendobj\n");}
+ for(k2=0;k2<nP;k2++){
+  var pg=pages[k2],pid=base+2*k2,cid=pid+1,xo="",c;
+  for(c=0;c<pg.im.length;c++)xo+="/Im"+pg.im[c].n+" "+(4+pg.im[c].n)+" 0 R ";
+  var ct=pg.ops.join("\n");for(c=0;c<pg.im.length;c++){var P=pg.im[c];ct+="\nq "+P.w.toFixed(1)+" 0 0 "+P.h.toFixed(1)+" "+P.x.toFixed(1)+" "+P.y.toFixed(1)+" cm /Im"+P.n+" Do Q";}
+  obj(pid,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+A4W+" "+A4H+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << "+xo+">> >> /Contents "+cid+" 0 R >>");
+  offs[cid]=off;w(cid+" 0 obj\n<< /Length "+ct.length+" >>\nstream\n"+ct+"\nendstream\nendobj\n");
+ }
+ var total=base+2*nP,xr=off;
+ w("xref\n0 "+total+"\n0000000000 65535 f \n");
+ for(k2=1;k2<total;k2++)w(("0000000000"+offs[k2]).slice(-10)+" 00000 n \n");
+ w("trailer\n<< /Size "+total+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF");
+ return new Blob(chunks,{type:"application/pdf"});
+}
+function textReport(R){
+ var S=summ(R),L=[],i,q,a,K="ABCDEFGH",d=R.s?new Date(R.s):null,used=(R.e&&R.s)?Math.max(0,Math.min(R.e-R.s,TOTAL_MS)):0;
+ L.push("RAPPORTO SIMULAZIONE D'ESAME SPL");L.push(R.n||"Allievo senza nome");
+ L.push((d?d.toLocaleDateString("it-IT")+" - ":"")+(used?"tempo "+fmt(used)+" - ":"")+S.ok+" su "+S.tt+" ("+Math.round(S.ok*100/S.tt)+"%) - "+(S.pass?"esame superato":"esame non superato"));
+ L.push("");L.push("ESITO PER MATERIA");
+ for(i=0;i<S.per.length;i++){var p=S.per[i];if(p.tot)L.push("- "+SUBJ[i]+": "+p.ok+" su "+p.tot+" ("+Math.round(p.ok*100/p.tot)+"%)");}
+ var rv=[],sg=[];for(i=0;i<R.ids.length;i++){q=Q[R.ids[i]];if(R.ans[i]!==q.c)rv.push(i);if(R.flag[i])sg.push(i);}
+ function item(j){var q=Q[R.ids[j]],a=R.ans[j];return SUBJ[q.s]+" - domanda "+(j+1)+(R.flag[j]?" [DUBBIO]":"")+"\n"+q.q+"\nRisposta data: "+(a===undefined?"nessuna":K.charAt(a)+") "+q.o[a])+"\nRisposta giusta: "+K.charAt(q.c)+") "+q.o[q.c]+"\n";}
+ L.push("");L.push("RISPOSTE SBAGLIATE ("+rv.length+")");L.push("");for(i=0;i<rv.length;i++)L.push(item(rv[i]));
+ L.push("DOMANDE CON DUBBIO ("+sg.length+")");L.push("");for(i=0;i<sg.length;i++)L.push(item(sg[i]));
+ L.push("COMPITO COMPLETO ("+R.ids.length+" domande)");L.push("");var all=[];for(i=0;i<R.ids.length;i++)all.push(i);for(i=0;i<all.length;i++)L.push(item(all[i]));
+ return L.join("\n");
+}
+var lastR=null;
+function pdfFallback(blob,fn,msg,why){
+ try{
+    msg.className="msg er";msg.textContent=why+" Puoi comunque mandare il rapporto al tuo istruttore come testo: ";
+  var tb=document.createElement("button");tb.className="btn alt";tb.style.cssText="display:block;margin-top:8px";tb.textContent="Copia il rapporto come testo";
+  tb.onclick=function(){try{var ta=document.createElement("textarea");ta.readOnly=true;ta.value=textReport(lastR);ta.style.cssText="display:block;width:100%;height:220px;margin-top:8px;font-size:13px";msg.appendChild(ta);ta.focus();ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}tb.textContent=ok?"Testo copiato: incollalo in WhatsApp o in una mail":"Tieni premuto sul testo, scegli Seleziona tutto, Copia e incollalo in WhatsApp o in una mail";tb.disabled=true;}catch(e){}};
+  msg.appendChild(tb);
+ }catch(e){msg.className="msg er";msg.textContent=why+" Usa \u00abVedi il rapporto a schermo\u00bb e fai uno screenshot.";}
+}
+function savePdf(R,list,title,msg){
+ var fn="Rapporto-SPL"+(R.n?"-"+R.n.replace(/[^A-Za-z0-9\u00c0-\u00ff]+/g,"-"):"")+".pdf",blob;
+ lastR=R;try{blob=buildPdf(R,list,title);}catch(e){msg.className="msg er";msg.textContent="Errore nella creazione del PDF.";return;}
+ var W0="Il salvataggio automatico non \u00e8 riuscito su questo dispositivo.";
+ try{
+  if(!(window.claude&&window.claude.use)){try{var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove();},4000);msg.className="msg";msg.textContent="PDF scaricato: lo trovi tra i file scaricati.";}catch(e){pdfFallback(blob,fn,msg,W0);}return;}
+  window.claude.use("downloads").then(function(dl){
+   if(!dl){pdfFallback(blob,fn,msg,W0);return;}
+   dl.save({filename:fn,data:blob}).then(function(){msg.className="msg";msg.textContent="PDF salvato.";},function(e){
+    pdfFallback(blob,fn,msg,(e&&e.code==="declined")?"Salvataggio annullato.":W0);
+   });
+  },function(){pdfFallback(blob,fn,msg,W0);});
+ }catch(e){pdfFallback(blob,fn,msg,W0);}
+}
+
+function start(){
+ st={start:Date.now(),ids:pick(),ans:{},flag:{},cur:0,done:false,ended:0};
+ save();showExam();
+}
+function stopTick(){if(tick){clearInterval(tick);tick=null;}}
+function finish(){
+ if(st.done)return;
+ st.done=true;st.ended=Math.min(Date.now(),st.start+TOTAL_MS);save();stopTick();showResult();
+}
+function showExam(){
+ stopTick();home.style.display="none";app.style.display="block";
+ renderExam();
+ tick=setInterval(function(){
+  var left=st.start+TOTAL_MS-Date.now();
+  var t=document.getElementById("tm");
+  if(left<=0){finish();return;}
+  if(t){t.textContent=fmt(left);t.className="tm"+(left<600000?" low":"");}
+ },500);
+}
+function renderExam(){
+ clear(app);
+ var n=st.ids.length,i=st.cur,q=Q[st.ids[i]];
+ var left=st.start+TOTAL_MS-Date.now();
+ var bar=el("div","bar");
+ var tm=el("div","tm",fmt(left));tm.id="tm";if(left<600000)tm.className="tm low";
+ var answered=0,k;for(k in st.ans)if(st.ans.hasOwnProperty(k))answered++;
+ bar.appendChild(tm);bar.appendChild(el("div","pr","Risposte "+answered+"/"+n));
+ app.appendChild(bar);
+ var card=el("div","card");
+ card.appendChild(el("div","mat","Domanda "+(i+1)+" di "+n+" · "+SUBJ[q.s]));
+ card.appendChild(el("div","qt",q.q));
+ if(q.f){var im=el("img","fig");im.src=figSrc(q.f);im.onerror=function(){if(FIGS&&FIGS[q.f]&&this.src.indexOf("data:")!==0)this.src=FIGS[q.f];};im.alt="Figura della domanda";card.appendChild(im);}
+ for(var o=0;o<q.o.length;o++){(function(o){
+  var b=el("button","opt"+(st.ans[i]===o?" sel":""));
+  b.appendChild(el("b","",String.fromCharCode(65+o)+")"));b.appendChild(document.createTextNode(" "+q.o[o]));
+  b.onclick=function(){st.ans[i]=o;save();renderExam();};
+  card.appendChild(b);})(o);}
+ app.appendChild(card);
+ var nv=el("div","nav");
+ var pv=el("button","btn alt","‹ Precedente");pv.disabled=(i===0);pv.onclick=function(){st.cur=i-1;save();renderExam();window.scrollTo(0,0);};
+ var fl=el("button","btn alt",st.flag[i]?"❓ Dubbio registrato (tocca per togliere)":"❔ Ho un dubbio");fl.onclick=function(){if(st.flag[i])delete st.flag[i];else st.flag[i]=1;save();renderExam();};
+ var nx=el("button","btn",i===n-1?"Fine":"Successiva ›");nx.onclick=function(){if(i<n-1){st.cur=i+1;save();renderExam();window.scrollTo(0,0);}};
+ nx.disabled=(i===n-1);
+ nv.appendChild(pv);nv.appendChild(fl);nv.appendChild(nx);app.appendChild(nv);
+ var gc=el("div","card");gc.appendChild(el("div","mat","Tutte le domande (in verde le risposte date, bordo arancio i dubbi)"));
+ var g=el("div","grid");
+ for(var j=0;j<n;j++){(function(j){
+  var b=el("button",(st.ans[j]!==undefined?"ans":"")+(st.flag[j]?" flag":"")+(j===i?" cur":""),""+(j+1));
+  b.onclick=function(){st.cur=j;save();renderExam();window.scrollTo(0,0);};g.appendChild(b);})(j);}
+ gc.appendChild(g);app.appendChild(gc);
+ var fin=el("div","");
+ var fb=el("button","btn red big","Consegna e vedi il risultato");
+ fb.onclick=function(){
+  clear(fin);var un=n-answered;
+  var w=el("div","warn",un>0?"Hai ancora "+un+" domande senza risposta. Vuoi consegnare comunque? Non potrai più modificare le risposte.":"Vuoi consegnare? Non potrai più modificare le risposte.");
+  var y=el("button","btn red","Sì, consegna");y.onclick=finish;
+  var c=el("button","btn alt","Torna alle domande");c.style.marginLeft="8px";c.onclick=function(){renderExam();};
+  w.appendChild(el("div","")).style.height="8px";w.appendChild(y);w.appendChild(c);fin.appendChild(w);};
+ fin.appendChild(fb);app.appendChild(fin);
+}
+function compute(){
+ var per=[],i;for(i=0;i<SUBJ.length;i++)per.push({ok:0,tot:0,miss:[]});
+ for(i=0;i<st.ids.length;i++){
+  var q=Q[st.ids[i]],p=per[q.s];p.tot++;
+  if(st.ans[i]===q.c)p.ok++;else p.miss.push(i);
+ }
+ return per;
+}
+function goHome(){document.body.className="";stopTick();home.style.display="block";app.style.display="none";clear(app);window.scrollTo(0,0);}
+function showResult(){
+ stopTick();home.style.display="none";app.style.display="block";clear(app);
+ var per=compute(),i,allok=true,tok=0,tt=0;
+ for(i=0;i<per.length;i++){tok+=per[i].ok;tt+=per[i].tot;if(per[i].ok/per[i].tot<PASS-1e-9)allok=false;}
+ var used=Math.max(0,Math.min(st.ended-st.start,TOTAL_MS));
+ var gv=0,sb=0,dd=[],j;for(j=0;j<st.ids.length;j++){if(st.ans[j]!==undefined){gv++;if(st.ans[j]!==Q[st.ids[j]].c)sb++;dd[Q[st.ids[j]].s]=(dd[Q[st.ids[j]].s]||0)+1;}}
+ var hb=el("button","btn alt","↩ Torna alla home e all'indice");hb.onclick=goHome;hb.style.marginBottom="10px";app.appendChild(hb);
+ var c=el("div","card");
+ c.appendChild(el("div","mat","Risultato della simulazione"));
+ c.appendChild(el("div","big1",allok?"Esame superato ✔":"Esame non superato"));
+ c.appendChild(el("div","","Risposte esatte: "+tok+" su "+tt+" ("+Math.round(tok*100/tt)+"%) · Tempo impiegato: "+fmt(used)));
+ c.appendChild(el("div","","Risposte date: "+gv+" su "+tt+" · giuste "+(gv-sb)+" · sbagliate "+sb+(gv?" · precisione sulle date: "+Math.round((gv-sb)*100/gv)+"%":"")+" · non date: "+(tt-gv))).style.marginTop="6px";
+ c.appendChild(el("p","","Per superare l'esame serve almeno il 75% in ciascuna materia.")).style.margin="8px 0 0";
+ app.appendChild(c);
+ var t=el("div","card");t.appendChild(el("div","mat","Esito per materia"));
+ for(i=0;i<per.length;i++){
+  var p=per[i],pc=Math.round(p.ok*100/p.tot),r=el("div","row");
+  var l=el("div","",SUBJ[i]);l.appendChild(el("small","",p.ok+" su "+p.tot+" · "+pc+"% · date "+(dd[i]||0)+", giuste "+p.ok));
+  r.appendChild(l);r.appendChild(el("span","pill "+(p.ok/p.tot>=PASS-1e-9?"ok":"ko"),(p.ok/p.tot>=PASS-1e-9?"Superata ":"Non superata ")+pc+"%"));
+  t.appendChild(r);}
+ app.appendChild(t);
+ var rb=el("button","btn big","Nuova simulazione");rb.onclick=function(){drop();st=null;home.style.display="block";app.style.display="none";clear(app);window.scrollTo(0,0);};
+ rb.style.marginBottom="14px";app.appendChild(shareCard());app.appendChild(rb);
+ var hb2=el("button","btn alt","↩ Torna alla home e all'indice");hb2.onclick=goHome;hb2.style.marginBottom="14px";app.appendChild(hb2);
+ var wrongs=[],fok=[];for(i=0;i<st.ids.length;i++){if(st.ans[i]!==Q[st.ids[i]].c)wrongs.push(i);else if(st.flag&&st.flag[i])fok.push(i);}
+ var hd=el("div","card");hd.appendChild(el("div","mat","Correzione: "+wrongs.length+" domande da rivedere (errate o senza risposta)"+(fok.length?" + "+fok.length+" giuste con dubbio":"")));
+ var flt=el("div","flt");hd.appendChild(flt);app.appendChild(hd);
+ var list=el("div","");app.appendChild(list);
+ var cur=-1;
+ function card(idx,ok){
+  var q=Q[st.ids[idx]],cd=el("div","card rv"),a=st.ans[idx],L=String.fromCharCode,i;
+  cd.appendChild(el("div","mat",SUBJ[q.s]+" · domanda "+(idx+1)+(st.flag[idx]?"  ❓ dubbio":"")));
+  cd.appendChild(el("div","qt",q.q));
+  if(q.f){var im=el("img","fig");im.src=figSrc(q.f);im.onerror=function(){if(FIGS&&FIGS[q.f]&&this.src.indexOf("data:")!==0)this.src=FIGS[q.f];};im.alt="Figura della domanda";cd.appendChild(im);}
+  cd.appendChild(el("div",ok?"co":"yo",ok?"✔ Hai risposto correttamente":(a===undefined?"✘ Non hai risposto":"✘ La tua risposta: "+L(65+a)+") "+q.o[a])));
+  for(i=0;i<q.o.length;i++){cd.appendChild(el("div","opt"+(i===q.c?" okk":(i===a?" bad":"")),L(65+i)+") "+q.o[i]+(i===q.c?"  ✔ giusta":(i===a?"  ✘ la tua":""))));}
+  var ex=el("div","ex");ex.appendChild(el("b","","Perché è giusta. "));ex.appendChild(document.createTextNode(q.e2||q.e));cd.appendChild(ex);
+  if(!ok&&a!==undefined){var d=el("div","ex2");d.appendChild(el("b","","Dove si sbaglia. "));d.appendChild(document.createTextNode("Hai scelto «"+q.o[a]+"», ma la risposta richiesta è «"+q.o[q.c]+"». Rileggi la spiegazione sopra e riconosci la parola o il dato che distingue le due opzioni."));cd.appendChild(d);}
+  if(q.t){var t=el("div","ex2");t.appendChild(el("b","","Da ricordare. "));t.appendChild(document.createTextNode(q.t));cd.appendChild(t);}
+  cd.appendChild(el("div","ref","Per ripassare: dispensa "+SUBJ[q.s]+", quiz "+q.n));
+  return cd;
+ }
+ function draw(){
+  clear(list);clear(flt);
+  var all=el("button",cur<0?"on":"","Tutte ("+(wrongs.length+fok.length)+")");all.onclick=function(){cur=-1;draw();};flt.appendChild(all);
+  for(var s=0;s<SUBJ.length;s++){var cnt=0,z;for(z=0;z<wrongs.length;z++)if(Q[st.ids[wrongs[z]]].s===s)cnt++;for(z=0;z<fok.length;z++)if(Q[st.ids[fok[z]]].s===s)cnt++;if(cnt){(function(s,cnt){var b=el("button",cur===s?"on":"",SUBJ[s]+" ("+cnt+")");b.onclick=function(){cur=s;draw();};flt.appendChild(b);})(s,cnt);}}
+  if(!wrongs.length)list.appendChild(el("div","card","Nessuna domanda sbagliata: ottimo lavoro!"));
+  var k,idx,q;
+  for(k=0;k<wrongs.length;k++){idx=wrongs[k];q=Q[st.ids[idx]];if(cur>=0&&q.s!==cur)continue;list.appendChild(card(idx,false));}
+  var shown=0;for(k=0;k<fok.length;k++){if(cur>=0&&Q[st.ids[fok[k]]].s!==cur)continue;shown++;}
+  if(shown){list.appendChild(el("div","card","❓ Giuste con dubbio ("+shown+"): avevi dichiarato un dubbio. Rivedi la spiegazione per esserne sicuro."));
+   for(k=0;k<fok.length;k++){idx=fok[k];q=Q[st.ids[idx]];if(cur>=0&&q.s!==cur)continue;list.appendChild(card(idx,true));}}
+ }
+  draw();window.scrollTo(0,0);
+}
+function intro(){
+ var s=load();
+ if(s&&s.ids&&Q&&s.ids.length===120){
+  st=s;
+  if(st.done){var b0=el("div","warn","Hai una simulazione conclusa. ");var r0=el("button","btn","Rivedi il risultato");r0.onclick=function(){showResult();};var c0=el("button","btn alt","Chiudi");c0.style.marginLeft="8px";c0.onclick=function(){drop();st=null;b0.parentNode.removeChild(b0);};b0.appendChild(el("div","")).style.height="8px";b0.appendChild(r0);b0.appendChild(c0);var sm=home.getElementsByClassName("sim")[0];sm.parentNode.insertBefore(b0,sm);return;}
+  if(Date.now()>=st.start+TOTAL_MS){finish();return;}
+  var left=st.start+TOTAL_MS-Date.now();
+  var b=el("div","warn","Hai una simulazione in corso: restano "+fmt(left)+". ");
+  var rs=el("button","btn","Riprendi");rs.onclick=function(){showExam();};
+  var nw=el("button","btn alt","Abbandona");nw.style.marginLeft="8px";nw.onclick=function(){drop();st=null;b.parentNode.removeChild(b);};
+  b.appendChild(el("div","")).style.height="8px";b.appendChild(rs);b.appendChild(nw);
+  var sim=home.getElementsByClassName("sim")[0];sim.parentNode.insertBefore(b,sim);
+ }
+}
+go.onclick=function(){if(Q)start();};
+var FIGS=null;function figSrc(f){return (FIGS&&FIGS[f])||f;}
+function loadFigs(cb){var y=new XMLHttpRequest();y.open("GET","figs.json",true);y.onreadystatechange=function(){if(y.readyState!==4)return;if(y.status===200||y.status===0&&y.responseText){try{FIGS=JSON.parse(y.responseText);}catch(e){}}cb();};y.send();}
+var x=new XMLHttpRequest();x.open("GET","q.json",true);
+x.onreadystatechange=function(){
+ if(x.readyState!==4)return;
+ if(x.status===200||x.status===0&&x.responseText){
+  try{Q=JSON.parse(x.responseText);loadFigs(function(){go.disabled=false;go.textContent="Inizia la simulazione (3 ore)";intro();});}catch(e){go.textContent="Errore nel caricamento";}
+ }else go.textContent="Errore nel caricamento";
+};
+x.send();
+})();
+</script></body></html>
